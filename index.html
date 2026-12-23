@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>簡諧運動（SHM）物理互動實驗室｜108 課綱高中物理</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #111b2e;
+    --card: #162238;
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --green: #34d399;
+    --red: #fb7185;
+    --gold: #facc15;
+    --orange: #fb923c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 50% 20%, #15223a 0%, var(--bg) 75%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 14px 24px;
+    background: rgba(11, 18, 32, 0.88);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon { width: 34px; height: 34px; flex-shrink: 0; display: block; }
+  .badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(250, 204, 21, 0.12);
+    border: 1px solid rgba(250, 204, 21, 0.4);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  h1 { font-size: 20px; letter-spacing: 0.5px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab-btn {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--cyan); }
+  .tab-btn.active {
+    background: rgba(56, 189, 248, 0.18);
+    color: #e0f2fe;
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+  }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 16px;
+    padding: 16px 20px 20px;
+    max-width: 1560px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  @media (max-width: 980px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .stage-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  canvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: 12px;
+    background: #0a101d;
+    display: block;
+  }
+  .playback-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 6px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ctrl-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ctrl-btn:hover { border-color: var(--cyan); }
+  .ctrl-btn.primary { background: #0284c7; border-color: #38bdf8; }
+  .ctrl-btn.active-speed { background: rgba(250, 204, 21, 0.2); border-color: var(--gold); color: var(--gold); }
+
+  .sidebar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sec-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--cyan);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .slider-row { display: flex; flex-direction: column; gap: 5px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; }
+  .slider-val { font-family: Consolas, monospace; font-weight: 700; color: var(--gold); }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+  .readout-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .readout {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+  .readout .k { font-size: 11px; color: var(--muted); }
+  .readout .v { font-size: 15px; font-weight: 700; font-family: Consolas, monospace; margin-top: 2px; }
+  .formula-box {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #e2e8f0;
+  }
+  .formula-box code {
+    color: var(--gold);
+    font-family: Consolas, monospace;
+    font-weight: 700;
+  }
+  .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+</style>
+    <!-- logo-design:icons:start -->
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+PHRpdGxlPuewoeirp+mBi+WLleWvpumpl+WupDwvdGl0bGU+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIuNDQgLTkuOTgpIHNjYWxlKDEuMDc4KSI+CiAgCiAgPCEtLSBTaW1wbGlmaWVkIGJvbGQgcmluZyB3aXRob3V0IHRpbnkgY2VudGVyIGRvdCBzbyAxNnB4IGZhdmljb24gc3RheXMgY3Jpc3AgLS0+CiAgPHBhdGggZmlsbD0iIzAyODRDNyIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNjMgNzIgQTU2IDU2IDAgMSAwIDYzIDE4NCBBNTYgNTYgMCAxIDAgNjMgNzIgWiBNNjMgMTAyIEEyNiAyNiAwIDEgMSA2MyAxNTQgQTI2IDI2IDAgMSAxIDYzIDEwMiBaIi8+CiAgPCEtLSBUaGlja2VuZWQgaGFybW9uaWMgd2F2ZSAtLT4KICA8cGF0aCBkPSJNMTM1IDEyOCBDMTUzIDQyLCAxNjggNDIsIDE4NSAxMjggQzIwMiAyMTQsIDIxNyAyMTQsIDIzNSAxMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAyODRDNyIgc3Ryb2tlLXdpZHRoPSIyOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjwvZz48L3N2Zz4=" type="image/svg+xml">
+    <meta name="theme-color" content="#0B1220">
+    <!-- logo-design:icons:end -->
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="簡諧運動實驗室 投影共振圓標誌">
+      <path fill="#F8FAFC" fill-rule="evenodd" d="M63 74 A54 54 0 1 0 63 182 A54 54 0 1 0 63 74 Z M63 100 A28 28 0 1 1 63 156 A28 28 0 1 1 63 100 Z"/>
+      <circle cx="63" cy="128" r="13" fill="#FACC15"/>
+      <path d="M133 128 C151 44, 167 44, 184 128 C201 212, 217 212, 235 128" fill="none" stroke="#38BDF8" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="badge">108 課綱・高中物理選修 I</span>
+    <h1>簡諧運動（SHM）物理互動實驗室</h1>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-mode="ucm">1. 圓周運動投影</button>
+    <button class="tab-btn" data-mode="spring">2. 速度與加速度剖析</button>
+    <button class="tab-btn" data-mode="iso">3. 等時性雙振子 PK</button>
+    <button class="tab-btn" data-mode="pendulum">4. 單擺能量守恆</button>
+  </div>
+</header>
+
+<main>
+  <section class="stage-wrap">
+    <canvas id="simCanvas" width="1120" height="700"></canvas>
+    <div class="playback-bar">
+      <div class="btn-group">
+        <button id="btnPlay" class="ctrl-btn primary">暫停</button>
+        <button id="btnStep" class="ctrl-btn">單步 +0.05s</button>
+        <button id="btnReset" class="ctrl-btn">重置 t = 0</button>
+        <span style="font-size:12px;color:var(--muted);margin-left:4px;">快捷鍵：Space 播放/暫停 · → 單步 · R 重置</span>
+      </div>
+      <div class="btn-group">
+        <span style="font-size:13px;color:var(--muted);">播放速率：</span>
+        <button class="ctrl-btn speed-btn" data-speed="0.25">0.25x</button>
+        <button class="ctrl-btn speed-btn" data-speed="0.5">0.5x</button>
+        <button class="ctrl-btn speed-btn active-speed" data-speed="1">1.0x</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="sidebar">
+    <div class="sec-title">實驗參數控制</div>
+    <div id="controlsHost" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+    <div class="sec-title">即時物理量測儀表</div>
+    <div id="readoutsHost" class="readout-grid"></div>
+
+    <div class="sec-title">核心公式與教學重點</div>
+    <div id="formulaHost" class="formula-box"></div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const controlsHost = document.getElementById('controlsHost');
+  const readoutsHost = document.getElementById('readoutsHost');
+  const formulaHost = document.getElementById('formulaHost');
+
+  const LOGICAL_W = 1120;
+  const LOGICAL_H = 700;
+  let dpr = 1;
+
+  function syncCanvasDPR() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const targetW = Math.round(LOGICAL_W * dpr);
+    const targetH = Math.round(LOGICAL_H * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+  }
+  syncCanvasDPR();
+  window.addEventListener('resize', syncCanvasDPR);
+
+  let mode = 'ucm';
+  let running = true;
+  let speed = 1.0;
+  let t = 0;
+  let lastTs = null;
+  let hintHoldMap = {};
+
+  function clearHintHold() {
+    hintHoldMap = {};
+  }
+
+  function resolveHintWithHold(key, zoneTag, zoneText, holdDurationMs) {
+    const now = performance.now();
+    const entry = hintHoldMap[key];
+    if (zoneText) {
+      if (!entry || entry.tag !== zoneTag) {
+        hintHoldMap[key] = { tag: zoneTag, text: zoneText, holdUntil: now + holdDurationMs };
+      } else {
+        entry.text = zoneText;
+      }
+      return zoneText;
+    }
+    if (entry && now < entry.holdUntil) {
+      return entry.text;
+    }
+    return '';
+  }
+
+  const state = {
+    // Mode 1: UCM projection (Position, Velocity, Acceleration)
+    ucmOmega: 1.6,
+    ucmR: 1.5,
+    showGuides: true,
+    // Mode 2: Spring vectors + x/v/a
+    mass: 1.0,
+    k: 4.0,
+    amp: 1.8,
+    showPos: true,
+    showVel: true,
+    showAcc: true,
+    // Mode 3: Isochronism twin oscillators
+    isoMass: 1.0,
+    isoK: 6.0,
+    ampLeft: 55,
+    ampRight: 135,
+    // Mode 4: Pendulum energy
+    pendL: 1.6,
+    pendG: 9.8,
+    pendDeg: 28,
+  };
+
+  function makeSlider(label, key, min, max, step, unit) {
+    const row = document.createElement('div');
+    row.className = 'slider-row';
+    row.innerHTML = `
+      <div class="slider-head">
+        <span>${label}</span>
+        <span class="slider-val">${state[key]} ${unit}</span>
+      </div>
+      <input type="range" min="${min}" max="${max}" step="${step}" value="${state[key]}" />
+    `;
+    const inp = row.querySelector('input');
+    const valEl = row.querySelector('.slider-val');
+    inp.addEventListener('input', () => {
+      state[key] = parseFloat(inp.value);
+      valEl.textContent = `${state[key]} ${unit}`;
+    });
+    return row;
+  }
+
+  function makeToggle(label, key) {
+    const lbl = document.createElement('label');
+    lbl.className = 'toggle-row';
+    lbl.innerHTML = `<input type="checkbox" ${state[key] ? 'checked' : ''} /> <span>${label}</span>`;
+    lbl.querySelector('input').addEventListener('change', (e) => {
+      state[key] = e.target.checked;
+    });
+    return lbl;
+  }
+
+  function rebuildUI() {
+    controlsHost.innerHTML = '';
+    if (mode === 'ucm') {
+      controlsHost.appendChild(makeSlider('角速率 ω', 'ucmOmega', 0.4, 3.5, 0.1, 'rad/s'));
+      controlsHost.appendChild(makeSlider('圓周半徑 R（振幅）', 'ucmR', 0.6, 2.0, 0.1, 'm'));
+      controlsHost.appendChild(makeToggle('顯示水平投影輔助線', 'showGuides'));
+
+      // Quick angle jump buttons for classroom teaching
+      const jumpWrap = document.createElement('div');
+      jumpWrap.style.cssText = 'display:flex;flex-direction:column;gap:6px;margin-top:4px;';
+      jumpWrap.innerHTML = `<div style="font-size:12px;color:var(--muted);">課堂定格關鍵相位（點擊即暫停並對齊）：</div>`;
+      const btnRow = document.createElement('div');
+      btnRow.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;';
+      [
+        { deg: 0, lbl: '0° 平衡點(上行)' },
+        { deg: 90, lbl: '90° 上端點' },
+        { deg: 180, lbl: '180° 平衡點(下行)' },
+        { deg: 270, lbl: '270° 下端點' },
+      ].forEach((item) => {
+        const b = document.createElement('button');
+        b.className = 'ctrl-btn';
+        b.style.padding = '6px 8px';
+        b.style.fontSize = '12px';
+        b.textContent = item.lbl;
+        b.addEventListener('click', () => {
+          setRunning(false);
+          clearHintHold();
+          t = ((item.deg * Math.PI) / 180) / state.ucmOmega;
+        });
+        btnRow.appendChild(b);
+      });
+      jumpWrap.appendChild(btnRow);
+      controlsHost.appendChild(jumpWrap);
+
+      formulaHost.innerHTML = `
+        <b>參考圓三大投影公式</b><br>
+        位置：<code>y = R sin(ωt)</code><br>
+        速度：<code>v_y = ωR cos(ωt)</code>（切線投影）<br>
+        加速度：<code>a_y = -ω²R sin(ωt)</code>（向心投影）
+      `;
+    } else if (mode === 'spring') {
+      controlsHost.appendChild(makeSlider('滑車質量 m', 'mass', 0.5, 4.0, 0.1, 'kg'));
+      controlsHost.appendChild(makeSlider('彈簧常數 k', 'k', 1.0, 16.0, 0.5, 'N/m'));
+      controlsHost.appendChild(makeSlider('振幅 A', 'amp', 0.6, 2.2, 0.1, 'm'));
+      controlsHost.appendChild(makeToggle('顯示位置向量 x（藍）', 'showPos'));
+      controlsHost.appendChild(makeToggle('顯示速度向量 v（綠）', 'showVel'));
+      controlsHost.appendChild(makeToggle('顯示加速度向量 a（紅）', 'showAcc'));
+      formulaHost.innerHTML = `
+        <b>運動學與動力學核心</b><br>
+        <code>F = -kx</code> ｜ <code>a = -ω²x</code><br>
+        平衡點 (x=0)：<code>v = max, a = 0</code><br>
+        兩端點 (x=±A)：<code>v = 0, a = max</code>
+      `;
+    } else if (mode === 'iso') {
+      controlsHost.appendChild(makeSlider('共同質量 m', 'isoMass', 0.5, 4.0, 0.1, 'kg'));
+      controlsHost.appendChild(makeSlider('共同彈簧常數 k', 'isoK', 2.0, 16.0, 0.5, 'N/m'));
+      controlsHost.appendChild(makeSlider('左側振幅 A₁', 'ampLeft', 30, 140, 5, 'px'));
+      controlsHost.appendChild(makeSlider('右側振幅 A₂', 'ampRight', 30, 140, 5, 'px'));
+      formulaHost.innerHTML = `
+        <b>等時性（與振幅無關）</b><br>
+        <code>T = 2π√(m / k)</code><br>
+        無論左右振幅差距多大，只要 m 與 k 相同，兩球永遠同步到達端點與平衡點！
+      `;
+    } else if (mode === 'pendulum') {
+      controlsHost.appendChild(makeSlider('擺長 L', 'pendL', 0.6, 3.0, 0.1, 'm'));
+      controlsHost.appendChild(makeSlider('重力加速度 g', 'pendG', 1.6, 20.0, 0.2, 'm/s²'));
+      controlsHost.appendChild(makeSlider('最大擺角 θ₀', 'pendDeg', 8, 35, 1, '°'));
+      formulaHost.innerHTML = `
+        <b>單擺週期與力學能守恆</b><br>
+        <code>T = 2π√(L / g)</code>（小角度近似）<br>
+        <code>E = Ek + Ep = 定值</code><br>
+        最高點位能 100%，最低點動能 100%。
+      `;
+    }
+  }
+
+  let readoutSlots = [];
+
+  function setReadouts(items) {
+    if (readoutSlots.length !== items.length) {
+      readoutsHost.innerHTML = '';
+      readoutSlots = items.map(() => {
+        const card = document.createElement('div');
+        card.className = 'readout';
+        const kEl = document.createElement('div');
+        kEl.className = 'k';
+        const vEl = document.createElement('div');
+        vEl.className = 'v';
+        card.appendChild(kEl);
+        card.appendChild(vEl);
+        readoutsHost.appendChild(card);
+        return { kEl, vEl, lastK: null, lastV: null, lastC: null };
+      });
+    }
+    items.forEach((it, idx) => {
+      const slot = readoutSlots[idx];
+      const color = it.c || '#f8fafc';
+      if (slot.lastK !== it.k) {
+        slot.kEl.textContent = it.k;
+        slot.lastK = it.k;
+      }
+      if (slot.lastV !== it.v) {
+        slot.vEl.textContent = it.v;
+        slot.lastV = it.v;
+      }
+      if (slot.lastC !== color) {
+        slot.vEl.style.color = color;
+        slot.lastC = color;
+      }
+    });
+  }
+
+  // Drawing helpers
+  function drawRoundRect(x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function drawGrid() {
+    ctx.fillStyle = '#0a101d';
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+    ctx.strokeStyle = 'rgba(148,163,184,0.08)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < LOGICAL_W; x += 50) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, LOGICAL_H); ctx.stroke();
+    }
+    for (let y = 0; y < LOGICAL_H; y += 50) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(LOGICAL_W, y); ctx.stroke();
+    }
+  }
+
+  function drawSphere(x, y, r, gold = false) {
+    const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+    if (gold) {
+      grad.addColorStop(0, '#fef08a');
+      grad.addColorStop(0.55, '#ca8a04');
+      grad.addColorStop(1, '#713f12');
+    } else {
+      grad.addColorStop(0, '#f8fafc');
+      grad.addColorStop(0.55, '#94a3b8');
+      grad.addColorStop(1, '#334155');
+    }
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = gold ? 'rgba(254,240,138,0.8)' : 'rgba(226,232,240,0.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function drawSpringV(x, y0, y1, coils = 12, w = 18) {
+    const h = 16;
+    const sy = y0 + h, ey = y1 - h, span = Math.max(15, ey - sy);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x, y0); ctx.lineTo(x, sy);
+    for (let i = 0; i < coils; i++) {
+      ctx.lineTo(x - w, sy + span * ((i + 0.25) / coils));
+      ctx.lineTo(x + w, sy + span * ((i + 0.75) / coils));
+    }
+    ctx.lineTo(x, ey); ctx.lineTo(x, y1);
+    ctx.stroke();
+  }
+
+  function drawSpringH(x0, x1, y, coils = 12, h = 18) {
+    const pad = 16;
+    const sx = x0 + pad, ex = x1 - pad, span = Math.max(20, ex - sx);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x0, y); ctx.lineTo(sx, y);
+    for (let i = 0; i < coils; i++) {
+      ctx.lineTo(sx + span * ((i + 0.25) / coils), y - h);
+      ctx.lineTo(sx + span * ((i + 0.75) / coils), y + h);
+    }
+    ctx.lineTo(ex, y); ctx.lineTo(x1, y);
+    ctx.stroke();
+  }
+
+  function drawArrow(x0, y0, x1, y1, color, label) {
+    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+    if (len < 6) return;
+    const ux = dx / len, uy = dy / len, head = Math.min(16, len * 0.45);
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * head, y1 - uy * head); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - ux * head - uy * head * 0.55, y1 - uy * head + ux * head * 0.55);
+    ctx.lineTo(x1 - ux * head + uy * head * 0.55, y1 - uy * head - ux * head * 0.55);
+    ctx.closePath(); ctx.fill();
+    if (label) {
+      ctx.save();
+      ctx.font = 'bold 16px "Microsoft JhengHei", sans-serif';
+      const mx = (x0 + x1) / 2;
+      const my = (y0 + y1) / 2;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        ctx.textAlign = 'left';
+        ctx.fillText(label, mx + 12, my + 5);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillText(label, mx, y0 - 12);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawUCM() {
+    const w = state.ucmOmega;
+    const R_m = state.ucmR;
+    const theta = w * t;
+    const sinT = Math.sin(theta);
+    const cosT = Math.cos(theta);
+    const rVis = 54 + (R_m / 2.0) * 52; // 70..106 px visual radius
+
+    const panels = [
+      {
+        x0: 18, width: 348, cx: 146, cy: 230, sx: 304,
+        title: '1. 位置投影  y = R sin(ωt)',
+        color: '#38bdf8',
+        kind: 'pos',
+      },
+      {
+        x0: 386, width: 348, cx: 514, cy: 230, sx: 672,
+        title: '2. 速度投影  v_y = ωR cos(ωt)',
+        color: '#34d399',
+        kind: 'vel',
+      },
+      {
+        x0: 754, width: 348, cx: 882, cy: 230, sx: 1040,
+        title: '3. 加速度投影  a_y = -ω²R sin(ωt)',
+        color: '#fb7185',
+        kind: 'acc',
+      },
+    ];
+
+    panels.forEach((p) => {
+      // Panel card
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      drawRoundRect(p.x0, 16, p.width, 412, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      // Title
+      ctx.fillStyle = p.color;
+      ctx.font = 'bold 16px "Microsoft JhengHei", sans-serif';
+      ctx.fillText(p.title, p.x0 + 16, 44);
+
+      // Reference circle & axes
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p.cx, p.cy, rVis, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(p.cx - rVis - 14, p.cy); ctx.lineTo(p.sx + 24, p.cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p.cx, p.cy - rVis - 14); ctx.lineTo(p.cx, p.cy + rVis + 14); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Projection vertical rail
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+      ctx.fillRect(p.sx - 4, p.cy - rVis - 14, 8, rVis * 2 + 28);
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath(); ctx.arc(p.sx, p.cy, 4, 0, Math.PI * 2); ctx.fill();
+
+      // Bead on reference circle
+      const bx = p.cx + rVis * cosT;
+      const by = p.cy - rVis * sinT;
+
+      // Center dot
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.arc(p.cx, p.cy, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      let zoneTag = '';
+      let zoneText = '';
+      if (p.kind === 'pos') {
+        // Radius vector from center to bead
+        drawArrow(p.cx, p.cy, bx, by, p.color);
+        if (state.showGuides) {
+          ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(p.sx, by); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        drawSphere(bx, by, 10, true);
+        // Projected vertical displacement arrow on rail
+        drawArrow(p.sx, p.cy, p.sx, by, p.color);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.sx, by, 6, 0, Math.PI * 2); ctx.fill();
+        if (Math.abs(sinT) > 0.88) { zoneTag = 'end'; zoneText = '端點：位移 |y| = R（最大）'; }
+        else if (Math.abs(sinT) < 0.24) { zoneTag = 'eq'; zoneText = '平衡點：位移 y = 0'; }
+      } else if (p.kind === 'vel') {
+        // Faint radius line
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(p.cx, p.cy); ctx.lineTo(bx, by); ctx.stroke();
+        // Tangential velocity vector at bead (CCW: (-sinT, -cosT) in screen coords)
+        const vLen = rVis * 0.72;
+        const vx = -vLen * sinT;
+        const vy = -vLen * cosT; // screen y downward => +cosT upward is -cosT
+        const tipX = bx + vx;
+        const tipY = by + vy;
+        drawArrow(bx, by, tipX, tipY, p.color);
+
+        // True orthogonal horizontal projection of the vector from bead (bx,by) -> tip (tipX,tipY)
+        if (state.showGuides) {
+          ctx.setLineDash([6, 5]);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(p.sx, by); ctx.stroke();
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.8)'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(tipX, tipY); ctx.lineTo(p.sx, tipY); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        drawSphere(bx, by, 9, true);
+        // Projected bead at exact SHM position (p.sx, by), with projected velocity arrow from bead -> tipY
+        drawArrow(p.sx, by, p.sx, tipY, p.color);
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(p.sx, by, 5.5, 0, Math.PI * 2); ctx.fill();
+        if (Math.abs(sinT) > 0.88) { zoneTag = 'end'; zoneText = '端點：切線水平 → v_y = 0'; }
+        else if (Math.abs(sinT) < 0.24) { zoneTag = 'eq'; zoneText = '平衡點：切線垂直 → |v_y| = ωR'; }
+      } else if (p.kind === 'acc') {
+        // Centripetal acceleration vector from bead strictly toward center (length = rVis so tip sits at center)
+        const aLen = rVis * 0.92;
+        const ax = -aLen * cosT;
+        const ay = aLen * sinT; // screen y downward: points strictly toward center p.cy
+        const tipX = bx + ax;
+        const tipY = by + ay;
+        drawArrow(bx, by, tipX, tipY, p.color);
+
+        // True orthogonal horizontal projection of centripetal vector from bead (bx,by) -> tip (tipX,tipY)
+        if (state.showGuides) {
+          ctx.setLineDash([6, 5]);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(p.sx, by); ctx.stroke();
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(tipX, tipY); ctx.lineTo(p.sx, tipY); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        drawSphere(bx, by, 9, true);
+        // Projected bead at exact SHM position (p.sx, by), with acceleration arrow pointing strictly toward equilibrium!
+        drawArrow(p.sx, by, p.sx, tipY, p.color);
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(p.sx, by, 5.5, 0, Math.PI * 2); ctx.fill();
+        if (Math.abs(sinT) > 0.88) { zoneTag = 'end'; zoneText = '端點：向心指向平衡點 → |a_y| = ω²R'; }
+        else if (Math.abs(sinT) < 0.24) { zoneTag = 'eq'; zoneText = '平衡點：向心水平 → a_y = 0'; }
+      }
+
+      // Bottom status note inside each panel (only shown at endpoints & equilibrium, held smoothly for readability)
+      const quarterPeriodMs = (Math.PI / (2 * w * Math.max(0.25, speed))) * 1000;
+      const hintText = resolveHintWithHold(`ucm_${p.kind}`, zoneTag, zoneText, Math.min(1200, quarterPeriodMs * 0.78));
+      if (hintText) {
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 13px "Microsoft JhengHei", sans-serif';
+        ctx.fillText(hintText, p.x0 + 18, 408);
+      }
+    });
+
+    // Bottom full-width synchronized waveform chart (y, v_y, a_y)
+    const gx0 = 18, gx1 = 1102, gy0 = 446, gy1 = 682, gmid = (gy0 + gy1) / 2 + 8, gamp = 84;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    drawRoundRect(gx0, gy0, gx1 - gx0, gy1 - gy0, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.save();
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '12px "Microsoft JhengHei", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('（已正規化顯示相位關係）', gx1 - 16, gy0 + 24);
+    ctx.restore();
+
+    ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+    ctx.beginPath(); ctx.moveTo(gx0 + 14, gmid); ctx.lineTo(gx1 - 14, gmid); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const nowX = gx1 - 55;
+    const waveCurves = [
+      { fn: (tt) => Math.sin(w * tt), col: '#38bdf8', lbl: '── 位置 y(t) = R sin(ωt)' },
+      { fn: (tt) => Math.cos(w * tt), col: '#34d399', lbl: '── 速度 v_y(t) = ωR cos(ωt)' },
+      { fn: (tt) => -Math.sin(w * tt), col: '#fb7185', lbl: '── 加速度 a_y(t) = -ω²R sin(ωt)' },
+    ];
+    waveCurves.forEach((c, idx) => {
+      ctx.fillStyle = c.col; ctx.font = 'bold 14px "Microsoft JhengHei", sans-serif';
+      ctx.fillText(c.lbl, gx0 + 20 + idx * 280, gy0 + 24);
+      ctx.strokeStyle = c.col; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      let st = false;
+      for (let px = gx0 + 16; px <= nowX; px += 2) {
+        const tt = t - (nowX - px) / 115;
+        if (tt < 0) continue;
+        const py = gmid - gamp * c.fn(tt);
+        if (!st) { ctx.moveTo(px, py); st = true; } else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      const curY = gmid - gamp * c.fn(t);
+      ctx.fillStyle = c.col; ctx.beginPath(); ctx.arc(nowX, curY, 5.5, 0, Math.PI * 2); ctx.fill();
+    });
+
+    const yVal = R_m * sinT;
+    const vyVal = w * R_m * cosT;
+    const ayVal = -w * w * R_m * sinT;
+    const deg = ((theta * 180 / Math.PI) % 360 + 360) % 360;
+    setReadouts([
+      { k: '相位角 θ = ωt', v: `${deg.toFixed(0)}°`, c: '#facc15' },
+      { k: '位置投影 y', v: `${yVal >= 0 ? '+' : ''}${yVal.toFixed(2)} m`, c: '#38bdf8' },
+      { k: '速度投影 v_y', v: `${vyVal >= 0 ? '+' : ''}${vyVal.toFixed(2)} m/s`, c: '#34d399' },
+      { k: '加速度投影 a_y', v: `${ayVal >= 0 ? '+' : ''}${ayVal.toFixed(2)} m/s²`, c: '#fb7185' },
+    ]);
+  }
+
+  function drawSpring() {
+    const w = Math.sqrt(state.k / state.mass);
+    const T = (2 * Math.PI) / w;
+    const eqX = 600, trackY = 210, pxPerM = 155;
+    const x = state.amp * Math.cos(w * t);
+    const v = -w * state.amp * Math.sin(w * t);
+    const a = -w * w * x;
+    const F = -state.k * x;
+    const cartX = eqX + x * pxPerM;
+
+    // Track & wall
+    ctx.fillStyle = '#64748b'; ctx.fillRect(140, trackY + 28, 900, 18);
+    ctx.fillStyle = '#334155'; ctx.fillRect(140, trackY - 45, 24, 91);
+    ctx.setLineDash([8, 6]); ctx.strokeStyle = 'rgba(250,204,21,0.7)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(eqX, 95); ctx.lineTo(eqX, 275); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#facc15'; ctx.font = 'bold 14px "Microsoft JhengHei"';
+    ctx.fillText('平衡點 x=0', eqX - 36, 84);
+
+    drawSpringH(164, cartX - 42, trackY, 13, 18);
+    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.5;
+    ctx.fillRect(cartX - 42, trackY - 26, 84, 52);
+    ctx.strokeRect(cartX - 42, trackY - 26, 84, 52);
+    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(cartX, trackY, 6, 0, Math.PI * 2); ctx.fill();
+
+    const vmax = w * state.amp, amax = w * w * state.amp;
+    const vRatio = vmax > 0 ? v / vmax : 0;
+    const aRatio = amax > 0 ? a / amax : 0;
+    if (state.showPos) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(eqX, trackY, 4.5, 0, Math.PI * 2); ctx.fill();
+      drawArrow(eqX, trackY, cartX, trackY, '#38bdf8');
+      if (Math.abs(cartX - eqX) >= 24) {
+        ctx.save();
+        ctx.font = 'bold 16px "Microsoft JhengHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(10, 16, 29, 0.92)';
+        ctx.strokeText('x', (eqX + cartX) / 2, trackY - 12);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('x', (eqX + cartX) / 2, trackY - 12);
+        ctx.restore();
+      }
+    }
+    if (state.showVel) drawArrow(cartX, trackY - 46, cartX + vRatio * 180, trackY - 46, '#34d399', 'v');
+    if (state.showAcc) drawArrow(cartX, trackY - 88, cartX + aRatio * 180, trackY - 88, '#fb7185', 'a / F');
+
+    // Bottom synchronized x-t, v-t, a-t plot
+    const gx0 = 120, gx1 = 1020, gy0 = 330, gy1 = 650, gmid = (gy0 + gy1) / 2, gamp = 115;
+    ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+    ctx.fillRect(gx0, gy0, gx1 - gx0, gy1 - gy0); ctx.strokeRect(gx0, gy0, gx1 - gx0, gy1 - gy0);
+    ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+    ctx.beginPath(); ctx.moveTo(gx0, gmid); ctx.lineTo(gx1, gmid); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const nowX = gx1 - 60;
+    const curves = [
+      { fn: (tt) => Math.cos(w * tt), col: '#38bdf8', lbl: '── 位置 x(t)' },
+      { fn: (tt) => -Math.sin(w * tt), col: '#34d399', lbl: '── 速度 v(t)' },
+      { fn: (tt) => -Math.cos(w * tt), col: '#fb7185', lbl: '── 加速度 a(t)' },
+    ];
+    curves.forEach((c, idx) => {
+      ctx.fillStyle = c.col; ctx.font = 'bold 15px "Microsoft JhengHei"';
+      ctx.fillText(c.lbl, gx0 + 18 + idx * 170, gy0 + 24);
+      ctx.strokeStyle = c.col; ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      let st = false;
+      for (let px = gx0 + 10; px <= nowX; px += 2) {
+        const tt = t - (nowX - px) / 110;
+        if (tt < 0) continue;
+        const py = gmid - gamp * c.fn(tt);
+        if (!st) { ctx.moveTo(px, py); st = true; } else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      const curY = gmid - gamp * c.fn(t);
+      ctx.fillStyle = c.col; ctx.beginPath(); ctx.arc(nowX, curY, 6, 0, Math.PI * 2); ctx.fill();
+    });
+
+    setReadouts([
+      { k: '週期 T = 2π√(m/k)', v: `${T.toFixed(2)} s`, c: '#facc15' },
+      { k: '位移 x', v: `${x >= 0 ? '+' : ''}${x.toFixed(2)} m`, c: '#38bdf8' },
+      { k: '速度 v', v: `${v >= 0 ? '+' : ''}${v.toFixed(2)} m/s`, c: '#34d399' },
+      { k: '加速度 a / 恢復力 F', v: `${a.toFixed(1)} / ${F.toFixed(1)}`, c: '#fb7185' },
+    ]);
+  }
+
+  function drawIso() {
+    const w = Math.sqrt(state.isoK / state.isoMass);
+    const T = (2 * Math.PI) / w;
+    const eqY = 390, lx = 360, rx = 760;
+    const phase = Math.cos(w * t);
+    const yL = eqY + state.ampLeft * phase;
+    const yR = eqY + state.ampRight * phase;
+
+    // Equilibrium dashed line
+    ctx.setLineDash([8, 6]); ctx.strokeStyle = 'rgba(250,204,21,0.6)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(180, eqY); ctx.lineTo(940, eqY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#facc15'; ctx.font = 'bold 15px "Microsoft JhengHei"';
+    ctx.fillText('共同平衡點', 520, eqY - 10);
+
+    // Stands
+    [lx, rx].forEach((sx) => {
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(sx - 85, 110, 170, 16);
+      ctx.fillRect(sx - 80, 118, 12, 490);
+      ctx.fillRect(sx - 110, 600, 180, 16);
+    });
+
+    drawSpringV(lx, 126, yL - 24, 12, 18); drawSphere(lx, yL, 24, false);
+    drawSpringV(rx, 126, yR - 24, 12, 18); drawSphere(rx, yR, 24, false);
+
+    const isoQMs = (Math.PI / (2 * w * Math.max(0.25, speed))) * 1000;
+    const isoEndZone = Math.abs(phase) > 0.88;
+    const isoHint = resolveHintWithHold('iso_end', isoEndZone ? 'end' : '', isoEndZone ? '✦ 同步抵達端點！' : '', Math.min(1100, isoQMs * 0.72));
+    if (isoEndZone) {
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(lx, yL, 36, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(rx, yR, 36, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (isoHint) {
+      ctx.fillStyle = '#facc15'; ctx.font = 'bold 20px "Microsoft JhengHei"';
+      ctx.fillText(isoHint, 475, 175);
+    }
+
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 18px "Microsoft JhengHei"';
+    ctx.fillText(`左側振幅 A₁ = ${state.ampLeft} px`, lx - 75, 85);
+    ctx.fillStyle = '#34d399';
+    ctx.fillText(`右側振幅 A₂ = ${state.ampRight} px`, rx - 75, 85);
+
+    setReadouts([
+      { k: '理論週期 T', v: `${T.toFixed(2)} s`, c: '#facc15' },
+      { k: '已振動週期數', v: `${(t / T).toFixed(2)} T`, c: '#38bdf8' },
+      { k: '左側相對相位', v: `${phase.toFixed(2)}`, c: '#38bdf8' },
+      { k: '右側相對相位', v: `${phase.toFixed(2)}`, c: '#34d399' },
+    ]);
+  }
+
+  function drawPendulum() {
+    const w = Math.sqrt(state.pendG / state.pendL);
+    const T = (2 * Math.PI) / w;
+    const pivX = 360, pivY = 100, Lpx = 190 + state.pendL * 110;
+    const thMax = (state.pendDeg * Math.PI) / 180;
+    const cosV = Math.cos(w * t), sinV = Math.sin(w * t);
+    const th = thMax * cosV;
+    const bx = pivX + Lpx * Math.sin(th), by = pivY + Lpx * Math.cos(th);
+
+    const ep = cosV * cosV, ek = sinV * sinV;
+
+    // Arc & rod
+    ctx.strokeStyle = 'rgba(250,204,21,0.28)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(pivX, pivY, Lpx, Math.PI / 2 - thMax, Math.PI / 2 + thMax); ctx.stroke();
+    ctx.fillStyle = '#475569'; ctx.fillRect(pivX - 70, pivY - 14, 140, 14);
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(pivX, pivY); ctx.lineTo(bx, by); ctx.stroke();
+    drawSphere(bx, by, 28, true);
+
+    // Energy Bar Chart
+    const px0 = 670, py0 = 130, pw = 380, ph = 450, baseY = py0 + ph - 55, maxH = 300;
+    ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.strokeStyle = 'rgba(250,204,21,0.4)';
+    ctx.fillRect(px0, py0, pw, ph); ctx.strokeRect(px0, py0, pw, ph);
+    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 20px "Microsoft JhengHei"';
+    ctx.fillText('力學能守恆  E = Ek + Ep', px0 + 62, py0 + 38);
+
+    ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(248,250,252,0.5)';
+    ctx.beginPath(); ctx.moveTo(px0 + 30, baseY - maxH); ctx.lineTo(px0 + pw - 30, baseY - maxH); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const bars = [
+      { lbl: '動能 Ek', val: ek, col: '#34d399', x: px0 + 85 },
+      { lbl: '位能 Ep', val: ep, col: '#facc15', x: px0 + 190 },
+      { lbl: '總能 E', val: 1.0, col: '#38bdf8', x: px0 + 295 },
+    ];
+    bars.forEach((b) => {
+      const h = Math.max(3, maxH * b.val);
+      ctx.fillStyle = b.col;
+      ctx.fillRect(b.x - 28, baseY - h, 56, h);
+      ctx.font = 'bold 16px Consolas, monospace';
+      ctx.fillText(`${Math.round(b.val * 100)}%`, b.x - 20, baseY - h - 10);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 15px "Microsoft JhengHei"';
+      ctx.fillText(b.lbl, b.x - 28, baseY + 26);
+    });
+
+    setReadouts([
+      { k: '週期 T = 2π√(L/g)', v: `${T.toFixed(2)} s`, c: '#facc15' },
+      { k: '當前擺角 θ', v: `${((th * 180) / Math.PI).toFixed(1)}°`, c: '#38bdf8' },
+      { k: '動能比例 Ek', v: `${Math.round(ek * 100)} %`, c: '#34d399' },
+      { k: '位能比例 Ep', v: `${Math.round(ep * 100)} %`, c: '#facc15' },
+    ]);
+
+    if (state.pendDeg > 15) {
+      const errPct = ((thMax * thMax) / 16 * 100).toFixed(2);
+      ctx.save();
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      drawRoundRect(650, 598, 420, 52, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 13px "Microsoft JhengHei", sans-serif';
+      ctx.fillText(`⚠ 擺角 ${state.pendDeg}° > 15°：小角度近似誤差增加`, 668, 620);
+      ctx.font = '12px "Microsoft JhengHei", sans-serif';
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText(`實際週期約較理想單擺 T₀ = 2π√(L/g) 偏長 ${errPct}%`, 668, 640);
+      ctx.restore();
+    }
+  }
+
+  function render(ts) {
+    if (lastTs === null) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (running) t += dt * speed;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawGrid();
+    if (mode === 'ucm') drawUCM();
+    else if (mode === 'spring') drawSpring();
+    else if (mode === 'iso') drawIso();
+    else if (mode === 'pendulum') drawPendulum();
+
+    requestAnimationFrame(render);
+  }
+
+  const btnPlay = document.getElementById('btnPlay');
+  function setRunning(next) {
+    running = next;
+    btnPlay.textContent = running ? '暫停' : '繼續播放';
+  }
+
+  // Event wiring
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      t = 0;
+      clearHintHold();
+      setRunning(true);
+      rebuildUI();
+    });
+  });
+
+  btnPlay.addEventListener('click', () => setRunning(!running));
+  document.getElementById('btnStep').addEventListener('click', () => {
+    setRunning(false);
+    t += 0.05;
+  });
+  document.getElementById('btnReset').addEventListener('click', () => { t = 0; clearHintHold(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.type === 'text')) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      setRunning(!running);
+    } else if (e.code === 'ArrowRight' && (!e.target || e.target.type !== 'range')) {
+      e.preventDefault();
+      setRunning(false);
+      t += 0.05;
+    } else if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey) {
+      t = 0;
+      clearHintHold();
+    }
+  });
+
+  document.querySelectorAll('.speed-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active-speed'));
+      btn.classList.add('active-speed');
+      speed = parseFloat(btn.dataset.speed);
+    });
+  });
+
+  rebuildUI();
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
